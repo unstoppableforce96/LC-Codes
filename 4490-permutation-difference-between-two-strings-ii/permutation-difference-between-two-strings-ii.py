@@ -1,6 +1,6 @@
 class Solution:
     @staticmethod
-    def get_diff(x, y):
+    def get_diff(x: List[int], y: List[int]) -> int:
         diff = 0
         for i in range(len(x)):
             diff += abs(x[i] - y[i])
