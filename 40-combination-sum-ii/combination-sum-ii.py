@@ -1,20 +1,40 @@
 class Solution:
-    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
-        result = set()
-        candidates.sort()
-        def generate(index, current, remaining):
-            if remaining == 0:
-                result.add(tuple(current.copy()))
+    def combinationSum2(self, candidates, target):
+        nums = sorted(x for x in candidates if x <= target)
+        n = len(nums)
+
+        # Precompute achievable suffix sums
+        possible = [0] * (n + 1)
+        possible[n] = 1
+
+        for i in range(n - 1, -1, -1):
+            tail = possible[i + 1]
+            possible[i] = tail | (tail << nums[i])
+
+        ans = []
+        path = []
+
+        def dfs(start, rem):
+            if rem == 0:
+                ans.append(path.copy())
                 return
-            if index == len(candidates) or remaining < 0:
-                return
-            current.append(candidates[index])
-            generate(index + 1, current, remaining - candidates[index])
-            current.pop()
-            next_index = index + 1
-            while next_index < len(candidates) and candidates[next_index] == candidates[index]:
-                next_index += 1
-            generate(next_index, current, remaining)
-        
-        generate(0, [], target)
-        return list(result)
+
+            for i in range(start, n):
+                x = nums[i]
+
+                if x > rem:
+                    break
+
+                if i > start and x == nums[i - 1]:
+                    continue
+
+                # Can the remaining elements complete this choice?
+                if not (possible[i + 1] & (1 << (rem - x))):
+                    continue
+
+                path.append(x)
+                dfs(i + 1, rem - x)
+                path.pop()
+
+        dfs(0, target)
+        return ans
